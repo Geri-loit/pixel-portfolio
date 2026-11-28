@@ -29,10 +29,21 @@ img{display:block}
 
 /* 顶栏 */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px}
-.back{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);
-  font-size:14px;letter-spacing:.12em;border:3px solid var(--line);background:rgba(11,28,34,.72);
-  padding:13px 20px;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
-.back:hover{background:var(--amber);color:#0d2027}
+.back{position:relative;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);
+  font-size:14px;letter-spacing:.12em;border:3px solid var(--line);background:rgba(11,28,34,.78);
+  padding:13px 20px;cursor:pointer;
+  box-shadow:0 3px 0 var(--line),3px 4px 0 rgba(0,0,0,.45);
+  transition:transform .1s cubic-bezier(.22,1.4,.36,1),box-shadow .1s ease,
+             background-color .12s ease,color .12s ease;
+  user-select:none;-webkit-tap-highlight-color:transparent}
+.back::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35);
+  opacity:0;pointer-events:none}
+.back.flash::after{animation:flash .22s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+.back:hover{background:var(--amber);color:#0d2027;transform:translate(-1px,-2px);
+  box-shadow:0 5px 0 var(--line),4px 6px 0 rgba(0,0,0,.45)}
+.back:active{transform:translate(2px,3px);box-shadow:0 0 0 var(--line),1px 1px 0 rgba(0,0,0,.4);
+  transition:transform .04s ease,box-shadow .04s ease}
 .topbar .file{font-size:11px;color:var(--mint);letter-spacing:.24em}
 
 .head{display:flex;align-items:stretch;gap:14px;margin-bottom:18px;flex-wrap:wrap}
@@ -50,9 +61,17 @@ img{display:block}
 /* 作品卡片墙 */
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .card{position:relative;background:var(--panel);border:3px solid var(--line);
-  box-shadow:5px 5px 0 rgba(0,0,0,.5);text-decoration:none;color:var(--cream);
-  transition:transform .12s ease, background-color .12s ease}
-.card:hover,.card:focus-visible{transform:translate(-2px,-2px);border-color:var(--amber)}
+  box-shadow:0 4px 0 var(--line),5px 6px 0 rgba(0,0,0,.45);text-decoration:none;color:var(--cream);
+  transition:transform .1s cubic-bezier(.22,1.4,.36,1),box-shadow .1s ease,
+             background-color .12s ease,border-color .12s ease;
+  user-select:none;-webkit-tap-highlight-color:transparent}
+.card::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.32);
+  opacity:0;pointer-events:none}
+.card.flash::after{animation:flash .22s ease-out}
+.card:hover,.card:focus-visible{transform:translate(-1px,-2px);border-color:var(--amber);
+  box-shadow:0 6px 0 var(--line),6px 8px 0 rgba(0,0,0,.45);outline:none}
+.card:active{transform:translate(2px,4px);box-shadow:0 0 0 var(--line),2px 2px 0 rgba(0,0,0,.4);
+  transition:transform .04s ease,box-shadow .04s ease}
 button.card{font:inherit;cursor:pointer;text-align:left;width:100%}
 .thumb{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:3px solid var(--line)}
 .thumb img{width:100%;height:100%;object-fit:cover}
@@ -77,14 +96,32 @@ button.card{font:inherit;cursor:pointer;text-align:left;width:100%}
 .modal .bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:3px solid var(--line)}
 .modal .bar .tag{font-size:12px}
 .modal .bar b{font-size:15px;letter-spacing:.06em}
-.modal .close{margin-left:auto;cursor:pointer;font-family:inherit;font-size:13px;letter-spacing:.1em;
-  color:var(--cream);background:var(--panel2);border:2px solid var(--line);padding:8px 14px}
-.modal .close:hover{background:var(--amber);color:#0d2027}
+.modal .close{position:relative;margin-left:auto;cursor:pointer;font-family:inherit;font-size:13px;letter-spacing:.1em;
+  color:var(--cream);background:var(--panel2);border:2px solid var(--line);padding:8px 14px;
+  box-shadow:0 3px 0 var(--line);
+  transition:transform .1s cubic-bezier(.22,1.4,.36,1),box-shadow .1s ease,
+             background-color .12s ease,color .12s ease;
+  user-select:none;-webkit-tap-highlight-color:transparent}
+.modal .close::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35);
+  opacity:0;pointer-events:none}
+.modal .close.flash::after{animation:flash .22s ease-out}
+.modal .close:hover{background:var(--amber);color:#0d2027;transform:translate(-1px,-2px);
+  box-shadow:0 5px 0 var(--line)}
+.modal .close:active{transform:translate(2px,3px);box-shadow:0 0 0 var(--line);
+  transition:transform .04s ease,box-shadow .04s ease}
 .modal .stage{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
 .modal .stage video{width:100%;height:100%;border:0;display:block;object-fit:contain}
 .modal .panel.vertical{width:min(420px,100%)}
 .modal .panel.vertical .stage{aspect-ratio:9/16;max-height:72vh;margin-left:auto;margin-right:auto}
 .modal .foot{padding:10px 16px;font-size:11px;color:var(--dim);letter-spacing:.08em}
+
+/* 静音开关 */
+.sound-toggle{position:fixed;right:14px;bottom:14px;z-index:60;
+  font-family:ui-monospace,monospace;font-size:12px;padding:8px 12px;
+  background:var(--panel2);color:var(--mint);border:2px solid var(--line);
+  box-shadow:0 3px 0 var(--line);cursor:pointer;letter-spacing:.08em}
+.sound-toggle:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.sound-toggle.off{color:var(--dim)}
 
 @media(max-width:980px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -192,13 +229,59 @@ button.card{font:inherit;cursor:pointer;text-align:left;width:100%}
   </div>
 </div>
 
+<button class="sound-toggle" id="soundToggle" type="button">🔊 音效开</button>
+
 <script>
 (function(){
   var modal=document.getElementById('playerModal'),
       panel=modal.querySelector('.panel'),
       video=document.getElementById('modalVideo'),
-      title=document.getElementById('modalTitle');
+      title=document.getElementById('modalTitle'),
+      toggle=document.getElementById('soundToggle');
+
+  /* ===== 音频 ===== */
+  var audioCtx=null;
+  var muted=localStorage.getItem('pf_sound')==='off';
+  function renderToggle(){
+    toggle.textContent=muted?'🔇 音效关':'🔊 音效开';
+    toggle.classList.toggle('off',muted);
+  }
+  function ensureCtx(){
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC) audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+  }
+  function tone(freq,delay,dur,vol){
+    if(muted||!audioCtx) return;
+    var t=audioCtx.currentTime+delay;
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type='square'; osc.frequency.setValueAtTime(freq,t);
+    gain.gain.setValueAtTime(vol,t);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+.02);
+  }
+  function glide(f1,f2,delay,dur,vol){
+    if(muted||!audioCtx) return;
+    var t=audioCtx.currentTime+delay;
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type='square';
+    osc.frequency.setValueAtTime(f1,t);
+    osc.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    gain.gain.setValueAtTime(vol,t);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+.02);
+  }
+  function enterSnd(){ tone(523,0,.08,.06); tone(659,.07,.08,.06); tone(784,.14,.13,.055); }
+  function backSnd(){ glide(720,260,0,.18,.07); }
+  function flash(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+  /* ===== 弹窗 ===== */
   function open(btn){
+    ensureCtx(); enterSnd(); flash(btn);
     title.textContent=btn.dataset.title;
     panel.classList.toggle('vertical', !!btn.dataset.vertical);
     video.poster=btn.dataset.poster;
@@ -208,21 +291,55 @@ button.card{font:inherit;cursor:pointer;text-align:left;width:100%}
     document.body.style.overflow='hidden';
   }
   function close(){
+    ensureCtx(); backSnd();
     video.pause();
     video.removeAttribute('src');
     video.load();
     modal.classList.remove('open');
     document.body.style.overflow='';
   }
+
+  /* 本地视频卡片：打开弹窗（进入音） */
   document.querySelectorAll('button.card[data-video]').forEach(function(c){
     c.addEventListener('click',function(){open(c);});
   });
+  /* 外链卡片（红果/腾讯，新标签页）：进入音 */
+  document.querySelectorAll('a.card').forEach(function(c){
+    c.addEventListener('click',function(){ensureCtx();enterSnd();flash(c);});
+  });
+  /* 返回菜单：退出音，播完再跳转 */
+  document.querySelectorAll('.back').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      ensureCtx(); backSnd(); flash(b);
+      setTimeout(function(){window.location.href=b.getAttribute('href');},230);
+    });
+  });
+  /* 关闭按钮 + 遮罩：关闭（退出音） */
   modal.querySelectorAll('[data-close]').forEach(function(el){
-    el.addEventListener('click',close);
+    el.addEventListener('click',function(){close();flash(el);});
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){close();}
+    if(e.key==='Escape'&&modal.classList.contains('open')){close();}
   });
+
+  /* 悬停 blip（节流） */
+  var hoverThrottle=0;
+  document.querySelectorAll('.back,.card,.close').forEach(function(el){
+    el.addEventListener('pointerenter',function(){
+      var now=Date.now();
+      if(now-hoverThrottle<60) return;
+      hoverThrottle=now; ensureCtx(); tone(920,0,.045,.018);
+    });
+  });
+
+  toggle.addEventListener('click',function(){
+    muted=!muted;
+    localStorage.setItem('pf_sound',muted?'off':'on');
+    if(!muted){ensureCtx();tone(660,0,.06,.05);}
+    renderToggle();
+  });
+  renderToggle();
 })();
 </script>
 

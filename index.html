@@ -43,23 +43,50 @@ h1{position:relative;display:inline-flex;align-items:center;gap:6px;width:fit-co
 .sub{font-size:13px;color:var(--dim);margin-top:22px;letter-spacing:.06em}
 
 nav{margin-top:30px;display:grid;gap:10px}
+/* 实体按键：默认带厚度，按下整块下沉 */
 .item{
   position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;
-  padding:13px 16px;border:3px solid var(--line);background:rgba(11,28,34,.72);
-  box-shadow:4px 4px 0 rgba(0,0,0,.5);color:var(--cream);text-decoration:none;
-  transition:background-color .12s ease,color .12s ease,transform .12s ease;
+  padding:13px 16px;border:3px solid var(--line);background:rgba(11,28,34,.78);
+  color:var(--cream);text-decoration:none;cursor:pointer;
+  box-shadow:0 4px 0 var(--line),5px 6px 0 rgba(0,0,0,.45);
+  transform:translate(0,0);
+  transition:transform .1s cubic-bezier(.22,1.4,.36,1),
+             box-shadow .1s ease,background-color .12s ease,color .12s ease;
+  user-select:none;-webkit-tap-highlight-color:transparent;
 }
 .item::before{content:"▸";position:absolute;left:-26px;display:none;font-size:16px;color:var(--amber)}
 .item .no{font-family:ui-monospace,monospace;font-size:11px;color:var(--mint);letter-spacing:.1em}
 .item .cn{font-size:17px;letter-spacing:.12em}
 .item .en{font-size:10px;color:var(--dim);letter-spacing:.16em;text-align:right}
 
-/* 仅鼠标停留 / 键盘聚焦时高亮为琥珀色 */
-.item:hover,.item:focus-visible{background:var(--amber);color:#0d2027;
-  box-shadow:4px 4px 0 rgba(0,0,0,.6);transform:translate(-1px,-1px)}
+/* 点击高光闪一下 */
+.item::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35);
+  opacity:0;pointer-events:none}
+.item.flash::after{animation:flash .22s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+
+/* 悬停：抬升一点，琥珀高亮 */
+.item:hover,.item:focus-visible{background:var(--amber);color:#0d2027;outline:none;
+  box-shadow:0 6px 0 var(--line),6px 8px 0 rgba(0,0,0,.45);
+  transform:translate(-1px,-2px)}
 .item:hover::before,.item:focus-visible::before{display:block}
 .item:hover .no,.item:focus-visible .no{color:#0d2027}
 .item:hover .en,.item:focus-visible .en{color:#0d2027;opacity:.7}
+
+/* 按下：整块下沉，厚度归零 */
+.item:active{
+  transform:translate(2px,4px);
+  box-shadow:0 0 0 var(--line),2px 2px 0 rgba(0,0,0,.4);
+  transition:transform .04s ease,box-shadow .04s ease;
+}
+
+/* 静音开关 */
+.sound-toggle{position:fixed;right:14px;bottom:14px;z-index:10;
+  font-family:ui-monospace,monospace;font-size:12px;padding:8px 12px;
+  background:var(--panel2);color:var(--mint);border:2px solid var(--line);
+  box-shadow:0 3px 0 var(--line);cursor:pointer;letter-spacing:.08em}
+.sound-toggle:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.sound-toggle.off{color:var(--dim)}
 
 .foot{margin-top:22px;display:flex;justify-content:space-between;
   font-size:10px;color:rgba(243,230,200,.45);letter-spacing:.2em}
@@ -96,6 +123,83 @@ nav{margin-top:30px;display:grid;gap:10px}
     </div>
   </div>
 </main>
+
+<button class="sound-toggle" id="soundToggle" type="button">🔊 音效开</button>
+
+<script>
+(function(){
+  var audioCtx=null;
+  var muted=localStorage.getItem('pf_sound')==='off';
+  var toggle=document.getElementById('soundToggle');
+  var ALL='.item,.back,.card,.btn,.modal .close';
+  var BACK='.back,.modal .close,[data-close]';
+
+  function render(){
+    toggle.textContent=muted?'🔇 音效关':'🔊 音效开';
+    toggle.classList.toggle('off',muted);
+  }
+  function ensureCtx(){
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC) audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+  }
+  function tone(freq,delay,dur,vol){
+    if(muted||!audioCtx) return;
+    var t=audioCtx.currentTime+delay;
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type='square'; osc.frequency.setValueAtTime(freq,t);
+    gain.gain.setValueAtTime(vol,t);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+.02);
+  }
+  function glide(f1,f2,delay,dur,vol){
+    if(muted||!audioCtx) return;
+    var t=audioCtx.currentTime+delay;
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type='square';
+    osc.frequency.setValueAtTime(f1,t);
+    osc.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    gain.gain.setValueAtTime(vol,t);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+.02);
+  }
+  function enterSnd(){ tone(523,0,.08,.06); tone(659,.07,.08,.06); tone(784,.14,.13,.055); }
+  function backSnd(){ glide(720,260,0,.18,.07); }
+
+  var hoverThrottle=0;
+  document.querySelectorAll(ALL).forEach(function(el){
+    el.addEventListener('pointerenter',function(){
+      var now=Date.now();
+      if(now-hoverThrottle<60) return;
+      hoverThrottle=now; ensureCtx(); tone(920,0,.045,.018);
+    });
+    el.addEventListener('click',function(e){
+      ensureCtx();
+      var isBack=el.matches(BACK);
+      if(isBack) backSnd(); else enterSnd();
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+      /* 内部链接：先让音效完整播完，再跳转，避免页面卸载把声音切断 */
+      var href=(el.tagName==='A')?el.getAttribute('href'):null;
+      if(href && el.target!=='_blank' && !/^https?:/i.test(href)){
+        e.preventDefault();
+        setTimeout(function(){window.location.href=href;}, isBack?230:300);
+      }
+    });
+  });
+
+  toggle.addEventListener('click',function(){
+    muted=!muted;
+    localStorage.setItem('pf_sound',muted?'off':'on');
+    if(!muted){ensureCtx();tone(660,0,.06,.05);}
+    render();
+  });
+  render();
+})();
+</script>
 
 </body>
 </html>
